@@ -11,30 +11,34 @@
 
     <application
         android:allowBackup="true"
-        android:label="منبّه صلاتي"
+        android:label="Prayer Alarm"
         android:supportsRtl="true">
 
         <activity
-            android:name=".MainActivity"
+            android:name="com.example.prayeralarm.MainActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
         <service
-            android:name=".AlarmSoundService"
+            android:name="com.example.prayeralarm.AlarmSoundService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
 
         <receiver
-            android:name=".BootReceiver"
+            android:name="com.example.prayeralarm.BootReceiver"
             android:enabled="true"
             android:exported="false">
+
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
+
         </receiver>
 
     </application>
