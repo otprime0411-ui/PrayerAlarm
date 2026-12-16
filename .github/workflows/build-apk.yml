@@ -1,5 +1,5 @@
 
-name: Build PrayerAlarm APK
+name: Build Prayer Alarm APK
 
 on:
   workflow_dispatch:
@@ -13,35 +13,28 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Prepare project from ZIP
-        run: |
-          mkdir extracted
-          unzip -q PrayerAlarm-clean-structure.zip -d extracted
-          PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
-          test -n "$PROJECT_DIR"
-          cp -a "$PROJECT_DIR/app" ./app
-          cp "$PROJECT_DIR/settings.gradle.kts" .
-          cp "$PROJECT_DIR/build.gradle.kts" .
-          cp "$PROJECT_DIR/gradle.properties" .
+        uses: actions/checkout@v7
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
-      - name: Install Android SDK
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.9"
+          gradle-version: '8.9'
 
       - name: Build APK
         run: gradle :app:assembleDebug
@@ -51,4 +44,3 @@ jobs:
         with:
           name: PrayerAlarm-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
