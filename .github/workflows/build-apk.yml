@@ -1,46 +1,28 @@
 
-name: Build Prayer Alarm APK
+- name: Prepare project from ZIP
+  run: |
+    mkdir -p project
+    unzip -o PrayerAlarm-clean-structure.zip -d project
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+    echo "Searching for Gradle project..."
+    find project -type f \( \
+      -name "settings.gradle" -o \
+      -name "settings.gradle.kts" \
+    \) -print
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+    ROOT_DIR=$(find project -type f \( \
+      -name "settings.gradle" -o \
+      -name "settings.gradle.kts" \
+    \) -printf '%h\n' | head -n 1)
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+    if [ -z "$ROOT_DIR" ]; then
+      echo "ERROR: Gradle project not found in ZIP"
+      find project -maxdepth 5 -type f
+      exit 1
+    fi
 
-      - name: Set up Java
-        uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '17'
+    echo "PROJECT_DIR=$ROOT_DIR" >> "$GITHUB_ENV"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-        with:
-          accept-android-sdk-licenses: true
-          log-accepted-android-sdk-licenses: false
-
-      - name: Install Android SDK packages
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-
-      - name: Build APK
-        run: gradle :app:assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PrayerAlarm-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+- name: Build APK
+  working-directory: ${{ env.PROJECT_DIR }}
+  run: gradle :app:assembleDebug
